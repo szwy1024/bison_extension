@@ -1,0 +1,31 @@
+{
+  "name": "my-bison-support",
+  "displayName": "my-bison-support",
+  "description": "provide syntax highlight for bison",
+  "version": "0.0.1",
+  "license":"MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/szwy1024/bison_extension.git"
+  },
+  "publisher": "Avery",
+  "engines": {
+    "vscode": "^1.114.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [{
+      "id": "bison",
+      "aliases": ["bison", "bison"],
+      "extensions": [".y"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "bison",
+      "scopeName": "source.bison",
+      "path": "./syntaxes/bison.tmLanguage.json"
+    }]
+  }
+}

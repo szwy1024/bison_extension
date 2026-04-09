@@ -1,0 +1,138 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "bison",
+    "scopeName": "source.bison",
+    "patterns": [
+        {
+            "include": "#comments"
+        },
+        {
+            "include": "#c_cpp_blocks"
+        },
+        {
+            "include": "#bison_directives"
+        },
+        {
+            "include": "#strings"
+        },
+        {
+            "include": "#rules_and_epilogue"
+        }
+    ],
+    "repository": {
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.block.bison",
+                    "begin": "/\\*",
+                    "end": "\\*/"
+                },
+                {
+                    "name": "comment.line.double-slash.bison",
+                    "match": "//.*$"
+                }
+            ]
+        },
+        "strings": {
+            "name": "string.quoted.double.bison",
+            "match": "\"[^\"]*\""
+        },
+        "c_cpp_blocks": {
+            "patterns": [
+                {
+                    "comment": "匹配 %code { ... } 或 %code requires { ... }",
+                    "begin": "^%code(?:\\s+[a-zA-Z_]+)?\\s*\\{",
+                    "end": "\\}",
+                    "beginCaptures": {
+                        "0": { "name": "keyword.control.directive.bison" }
+                    },
+                    "patterns": [
+                        { "include": "source.cpp" }
+                    ]
+                },
+                {
+                    "comment": "匹配传统的 %{ ... %}",
+                    "begin": "^%\\{",
+                    "end": "^%\\}",
+                    "beginCaptures": {
+                        "0": { "name": "keyword.control.directive.bison" }
+                    },
+                    "endCaptures": {
+                        "0": { "name": "keyword.control.directive.bison" }
+                    },
+                    "patterns": [
+                        { "include": "source.cpp" }
+                    ]
+                }
+            ]
+        },
+        "bison_directives": {
+            "patterns": [
+                {
+                    "comment": "匹配所有的 % 指令，如 %token, %define",
+                    "match": "%(skeleton|require|header|define|param|locations|token|nterm|printer|start|empty|left|right|nonassoc|type)\\b",
+                    "name": "keyword.control.directive.bison"
+                },
+                {
+                    "comment": "匹配类型标记，如 <std::string> 或 <int> 或 <*>",
+                    "match": "<([^>]+)>",
+                    "captures": {
+                        "1": { "name": "entity.name.type.bison" }
+                    }
+                }
+            ]
+        },
+        "semantic_actions": {
+            "comment": "匹配规则后面的 C++ 动作代码 { ... }",
+            "begin": "\\{",
+            "end": "\\}",
+            "patterns": [
+                {
+                    "comment": "高亮 Bison 特有的伪变量 $$ 和 $1, $2",
+                    "match": "\\$\\$|\\$[0-9]+",
+                    "name": "variable.language.bison"
+                },
+                {
+                    "include": "source.cpp"
+                }
+            ]
+        },
+        "rules_and_epilogue": {
+            "comment": "处理第一个 %% 之后的内容（规则区）",
+            "begin": "^%%",
+            "beginCaptures": {
+                "0": { "name": "keyword.control.directive.bison" }
+            },
+            "end": "(?=not_possible_to_match)",
+            "patterns": [
+                {
+                    "comment": "处理第二个 %% 之后的内容（用户 C++ 代码区）",
+                    "begin": "^%%",
+                    "beginCaptures": {
+                        "0": { "name": "keyword.control.directive.bison" }
+                    },
+                    "end": "(?=not_possible_to_match)",
+                    "patterns": [
+                        { "include": "source.cpp" }
+                    ]
+                },
+                { "include": "#comments" },
+                { "include": "#bison_directives" },
+                { "include": "#strings" },
+                { "include": "#semantic_actions" },
+                {
+                    "comment": "匹配冒号左边的非终结符 (LHS)",
+                    "match": "^\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*:",
+                    "captures": {
+                        "1": { "name": "entity.name.function.bison" }
+                    }
+                },
+                {
+                    "comment": "匹配冒号右边的符号 (RHS)",
+                    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+                    "name": "variable.parameter.bison"
+                }
+            ]
+        }
+    }
+}
